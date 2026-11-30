@@ -1,27 +1,605 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Math Hub">
-<meta name="theme-color" content="#0b1430">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MATH HUB</title>
-<script>
-  /* 貼上 Apps Script 網頁應用程式網址（…/exec） */
-  const APP_URL = "https://script.google.com/a/macros/elearn.jccssyl.edu.hk/s/AKfycbwwyP8COducI2Qr7N7vdW6b-ct81pZA4zp9hZpxeMUHLRuw41OUMYGAlavM0-19vcPN/exec";
-  location.replace(APP_URL);
-</script>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%}
-  body{display:grid;place-items:center;background:#0b1430;color:#fff;font-family:-apple-system,"Noto Sans TC",sans-serif;text-align:center}
-  .m{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;display:grid;place-items:center;font:700 34px ui-monospace,monospace;background:linear-gradient(135deg,#6366f1,#2dd4bf)}
-  a{color:#a5b4fc}
+:root{
+  --bg:#f6f5f1; --ink:#14162b; --muted:#6b6f86; --line:#e7e5df;
+  --side1:#1d2258; --side2:#0e1233; --accent:#5b5ef4;
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  background-image:linear-gradient(#ebe9e3 1px,transparent 1px),linear-gradient(90deg,#ebe9e3 1px,transparent 1px);
+  background-size:28px 28px;display:flex;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+
+/* ---------- Sidebar ---------- */
+.side{width:300px;flex-shrink:0;background:linear-gradient(180deg,var(--side1),var(--side2));color:#fff;
+  display:flex;flex-direction:column;padding:22px 18px;position:sticky;top:0;height:100vh;z-index:30}
+.brand{display:flex;gap:14px;align-items:center;padding:0 8px 22px}
+.logo{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:28px;font-weight:700;
+  background:linear-gradient(135deg,#38bdf8,#818cf8 60%,#a78bfa);box-shadow:0 8px 24px rgba(99,102,241,.45)}
+.brand b{display:block;font-size:18px;letter-spacing:3px;font-weight:900}
+.brand small{font-size:13px;opacity:.65}
+.side-scroll{flex:1;overflow-y:auto;margin:0 -6px;padding:0 6px}
+.side-scroll::-webkit-scrollbar{width:4px}.side-scroll::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:4px}
+.grp{font-size:12px;font-weight:700;opacity:.5;padding:16px 12px 8px;letter-spacing:1px}
+.nav{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:16px;margin-bottom:6px;
+  text-align:left;transition:.2s;position:relative}
+.nav:hover{background:#ffffff0d}
+.nav.on{background:linear-gradient(90deg,#ffffff1f,#ffffff0a);box-shadow:inset 0 0 0 1px #ffffff14}
+.nav .bd{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;
+  font-family:"JetBrains Mono",monospace;background:#ffffff12;color:var(--cc,#9aa3ff);flex-shrink:0}
+.nav.on .bd{background:var(--cc,#5b5ef4);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--cc,#5b5ef4) 55%,transparent)}
+.nav .nm{flex:1;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .ct{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.5}
+.nav .ed{display:none;width:28px;height:28px;border-radius:8px;background:#ffffff1a;font-size:13px}
+body.editing .nav[data-cat] .ed{display:grid;place-items:center}
+body.editing .nav[data-cat] .ct{display:none}
+.nav.drag-over{box-shadow:inset 0 2px 0 #a5b4fc}
+.sep{height:1px;background:#ffffff14;margin:14px 10px}
+.add-cat{display:none;width:100%;padding:11px;border:1.5px dashed #ffffff33;border-radius:14px;font-size:14px;opacity:.8;margin-top:4px}
+body.editing .add-cat{display:block}
+.add-cat:hover{background:#ffffff0d;opacity:1}
+.me{margin-top:14px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff12}
+.av{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;background:linear-gradient(135deg,#10b981,#14b8a6)}
+.me .t{flex:1;min-width:0}.me .t b{display:block}.me .t small{opacity:.6;font-size:12px}
+.gear{width:42px;height:42px;border-radius:12px;background:#ffffff14;display:grid;place-items:center;transition:.2s}
+.gear:hover{background:#ffffff26;transform:rotate(30deg)}
+body.editing .gear{background:#f59e0b;color:#1a1200}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;padding:26px 36px 60px}
+.top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.hello{flex:1;min-width:280px}
+.hello h1{font-size:34px;font-weight:900;letter-spacing:1px}
+.pills{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.role{padding:6px 14px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:14px;border:1px solid #bbf7d0}
+.ann{padding:6px 16px;border-radius:999px;background:#fffbeb;color:#92400e;font-size:14px;border:1px solid #fde68a}
+.ann b{margin-right:6px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 22px;height:58px;width:340px;
+  box-shadow:0 2px 12px #0000000a;border:1px solid var(--line)}
+.search input{border:none;outline:none;font-size:16px;flex:1;background:none}
+.clock{background:var(--side2);color:#fff;border-radius:18px;height:58px;padding:0 22px;display:flex;align-items:center;gap:10px}
+.clock b{font-family:"JetBrains Mono",monospace;font-size:24px}.clock small{opacity:.75;font-size:13px}
+.menu-btn{display:none;width:48px;height:48px;border-radius:14px;background:var(--side2);color:#fff;font-size:22px}
+
+.editbar{display:none;margin-top:20px;padding:12px 14px;border-radius:18px;background:linear-gradient(90deg,#fff7ed,#fef3c7);
+  border:1px solid #fde68a;align-items:center;gap:10px;flex-wrap:wrap}
+body.editing .editbar{display:flex}
+.editbar .lbl{font-weight:700;color:#92400e;margin-right:auto}
+.btn{padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;background:#fff;border:1px solid var(--line);transition:.15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #0000000f}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.red{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+
+.headrow{display:flex;align-items:center;gap:12px;margin:26px 0 20px;flex-wrap:wrap}
+.headrow h2{font-size:26px;font-weight:900;display:flex;align-items:center;gap:12px;margin-right:10px}
+.headrow h2 i{width:12px;height:12px;border-radius:4px;background:var(--cc,var(--accent))}
+.chip{padding:10px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:15px;color:#3b3f5c;transition:.15s}
+.chip small{font-family:"JetBrains Mono",monospace;opacity:.45;margin-left:6px;font-size:12px}
+.chip:hover{border-color:#c7c9e8}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- Cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.card{--c:#6366f1;position:relative;background:#fff;border-radius:var(--radius);padding:20px 22px 20px;min-height:150px;
+  display:flex;flex-direction:column;cursor:pointer;overflow:hidden;isolation:isolate;
+  border:1px solid color-mix(in srgb,var(--c) 14%,#eee);
+  box-shadow:0 1px 2px #0000000a,0 8px 24px -12px color-mix(in srgb,var(--c) 40%,transparent);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,var(--c) 16%,transparent),transparent 55%),
+             radial-gradient(70% 60% at 0% 100%,color-mix(in srgb,var(--c2) 14%,transparent),transparent 60%)}
+.card::after{content:"";position:absolute;right:-40px;bottom:-40px;width:140px;height:140px;border-radius:50%;z-index:-1;
+  background:color-mix(in srgb,var(--c) 7%,transparent);transition:.35s}
+.card:hover{transform:translateY(-5px);box-shadow:0 2px 4px #0000000a,0 22px 40px -14px color-mix(in srgb,var(--c) 60%,transparent)}
+.card:hover::after{transform:scale(1.5)}
+.ctop{display:flex;align-items:flex-start;gap:10px}
+.ico{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--c2),var(--c));box-shadow:0 8px 18px -6px color-mix(in srgb,var(--c) 70%,transparent);
+  font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.new{background:linear-gradient(135deg,#fb7185,#ef4444);color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;
+  letter-spacing:1px;box-shadow:0 4px 10px -2px #ef444470;animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.go{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);
+  color:var(--ink);font-size:13px;transition:.2s}
+.card:hover .go{background:var(--c);color:#fff;border-color:var(--c)}
+.ctag{margin-top:16px;font-size:13px;font-weight:700;color:var(--c);display:flex;gap:6px;flex-wrap:wrap}
+.ctag span+span::before{content:"·";margin-right:6px;opacity:.5}
+.ctitle{font-size:20px;font-weight:900;margin-top:4px;line-height:1.35}
+.cdesc{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cats{display:none;gap:6px;flex-wrap:wrap;margin-top:12px}
+body.editing .cats{display:flex}
+.cats span{font-size:11px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--cc) 14%,#fff);color:var(--cc);font-weight:700}
+body.editing .card{cursor:grab}
+body.editing .card .go{display:none}
+.edhint{display:none;position:absolute;top:14px;right:14px;font-size:12px;padding:5px 10px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700}
+body.editing .card .edhint{display:block}
+body.editing .card .new{display:none}
+.card.is-hidden{opacity:.55;filter:grayscale(.6)}
+.card.drag-over{outline:3px dashed var(--accent);outline-offset:3px}
+.card.dragging{opacity:.4}
+.addcard{display:none;border:2px dashed #c7c9e8;border-radius:var(--radius);min-height:150px;place-items:center;color:#6366f1;font-weight:700;font-size:16px;background:#ffffff99}
+body.editing .addcard{display:grid}
+.addcard:hover{background:#fff;border-color:#6366f1}
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
+.empty b{display:block;font-size:44px;margin-bottom:10px}
+
+/* ---------- Modal ---------- */
+.mask{position:fixed;inset:0;background:#0e123399;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:24px;width:min(560px,100%);max-height:92vh;overflow-y:auto;padding:28px;box-shadow:0 30px 80px #0e123366;animation:pop .25s}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.modal h3{font-size:22px;font-weight:900;margin-bottom:18px}
+.f{margin-bottom:16px}
+.f label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.f input[type=text],.f input[type=url],.f input[type=password],.f input[type=number],.f textarea,.f select{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:15px;outline:none;transition:.15s;background:#fff}
+.f input:focus,.f textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px #5b5ef41f}
+.f .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.picks button{width:36px;height:36px;border-radius:10px;background:#f3f4f8;font-size:17px;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.picks button:hover{background:#e0e7ff}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1.5px #ddd}
+.sw button.on{box-shadow:0 0 0 3px var(--c)}
+.sw button.auto{background:conic-gradient(#6366f1,#ec4899,#f59e0b,#10b981,#06b6d4,#6366f1)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;margin:0}
+.checks label:has(input:checked){border-color:var(--cc);background:color-mix(in srgb,var(--cc) 10%,#fff);color:var(--cc)}
+.checks input{accent-color:var(--cc)}
+.mfoot{display:flex;gap:10px;margin-top:22px;align-items:center}
+.mfoot .sp{flex:1}
+.preview{margin-bottom:18px;pointer-events:none}
+.sub{font-size:15px;font-weight:900;margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;
+  padding:12px 22px;border-radius:14px;font-weight:700;font-size:14px;z-index:200;transition:.3s;box-shadow:0 10px 30px #0004}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:#dc2626}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:300;font-weight:700;color:var(--muted);transition:.4s}
+.loading.hide{opacity:0;pointer-events:none}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #e0e7ff;border-top-color:var(--accent);animation:sp 1s linear infinite;margin:0 auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:900px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.3s;box-shadow:20px 0 60px #0006}
+  body.menu .side{transform:none}
+  .menu-btn{display:grid;place-items:center}
+  .main{padding:18px 16px 50px}
+  .hello h1{font-size:26px}
+  .search{width:100%;order:3}
+  .clock{display:none}
+  .top{align-items:center}
+}
 </style>
 </head>
 <body>
-  <div><div class="m">∑</div><b style="letter-spacing:.18em">MATH HUB</b><p style="opacity:.7">正在前往…</p>
-  <p style="font-size:13px;opacity:.6">如沒有自動跳轉，<a id="go">請按這裏</a></p></div>
-  <script>document.getElementById("go").href = APP_URL;</script>
+<div class="loading" id="loading"><div><div class="spin"></div>載入中…</div></div>
+
+<aside class="side">
+  <div class="brand">
+    <div class="logo" id="logo">∑</div>
+    <div><b id="siteTitle">MATH HUB</b><small id="siteSub">數學科・學習平台</small></div>
+  </div>
+  <div class="side-scroll" id="sideNav"></div>
+  <div class="me">
+    <div class="av" id="avatar">黃</div>
+    <div class="t"><b id="meName">黃老師</b><small id="meMode">瀏覽模式</small></div>
+    <button class="gear" id="gearBtn" title="管理 / 編輯">⚙</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="hello">
+      <h1 id="greet">晚上好</h1>
+      <div class="pills">
+        <span class="role" id="role">老師</span>
+        <span class="ann" id="ann"><b>公告</b><span id="annText"></span></span>
+      </div>
+    </div>
+    <label class="search">🔍<input id="q" placeholder="搜尋全部內容…" autocomplete="off"></label>
+    <div class="clock"><b id="clk">--:--</b><small id="clkd"></small></div>
+  </div>
+
+  <div class="editbar">
+    <span class="lbl">✏️ 編輯模式：點卡片可修改，拖曳卡片 / 分類可排序，變更自動儲存</span>
+    <button class="btn pri" onclick="openCard()">＋ 新增連結</button>
+    <button class="btn" onclick="openCat()">＋ 新增分類</button>
+    <button class="btn" onclick="openSettings()">網站設定</button>
+    <button class="btn dark" onclick="setEdit(false)">完成</button>
+  </div>
+
+  <div class="headrow" id="headrow"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Modal -->
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基本設定 ================= */
+const PALETTE = ['#6366f1','#8b5cf6','#d946ef','#ec4899','#f43f5e','#f97316','#f59e0b','#84cc16','#10b981','#14b8a6','#06b6d4','#3b82f6'];
+const ICONS = ['∑','x','∞','±','◇','∠','≈','σ','θ','π','√','%','÷','∫','△','⬡','📐','📊','📈','🧮','🎲','🎯','✏️','📝','🔢','🧩','🎮','📚','🏆','🔗'];
+
+const DEFAULT_DATA = {
+  settings:{title:'MATH HUB',subtitle:'數學科・學習平台',logo:'∑',name:'黃老師',role:'老師',
+    announcement:'歡迎使用 MATH HUB！老師新上載的互動練習會自動顯示 NEW 標籤。',newDays:14},
+  categories:[
+    {id:'s1',name:'中一級',short:'S1',group:'年級',color:'#6366f1'},
+    {id:'s2',name:'中二級',short:'S2',group:'年級',color:'#10b981'},
+    {id:'tool',name:'常用工具',short:'🛠',group:'其他',color:'#f59e0b'}
+  ],
+  cards:[
+    {id:'c1',title:'代數式入門',url:'https://script.google.com/',icon:'x',desc:'互動練習：認識代數式與代入求值',tags:['基礎代數'],cats:['s1'],color:'#6366f1',created:Date.now()},
+    {id:'c2',title:'一元一次方程',url:'https://script.google.com/',icon:'∞',desc:'逐步解方程，即時回饋',tags:['基礎代數'],cats:['s1','s2'],color:'#8b5cf6',created:Date.now()-30*864e5},
+    {id:'c3',title:'整數與負數',url:'https://script.google.com/',icon:'±',desc:'數線遊戲',tags:['基礎代數'],cats:['s1'],color:'#ec4899',created:Date.now()-30*864e5},
+    {id:'c4',title:'立體圖形',url:'https://script.google.com/',icon:'◇',desc:'旋轉觀察立體與截面',tags:['度量與圖形'],cats:['s1'],color:'#06b6d4',created:Date.now()-30*864e5},
+    {id:'c5',title:'角與平行線',url:'https://script.google.com/',icon:'∠',desc:'',tags:['度量與圖形'],cats:['s1','s2'],color:'#f97316',created:Date.now()-30*864e5},
+    {id:'c6',title:'統計圖表',url:'https://script.google.com/',icon:'σ',desc:'',tags:['數據處理'],cats:['s1'],color:'#10b981',created:Date.now()-30*864e5},
+    {id:'c7',title:'GeoGebra 計算器',url:'https://www.geogebra.org/calculator',icon:'θ',desc:'',tags:['數據處理'],cats:['s1','tool'],color:'#3b82f6',created:Date.now()-30*864e5}
+  ]
+};
+
+/* ================= 後端：Google Sheet（Apps Script API） =================
+ * 把 Apps Script「網頁應用程式」部署網址（…/exec）貼在下面。
+ * 留空 = 示範模式（資料只存在本機瀏覽器，密碼 1234）。
+ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwuVH100Yoeelh2zko9yWzDxEHgqaJ-vW9lXUlfmXq__BcFSIIha3OoRMDyhF3Di_b1/exec';
+
+const DEMO = !API_URL;
+function api(body){
+  if(DEMO) return demoApi(body);
+  return fetch(API_URL,{method:'POST',body:JSON.stringify(body)})   // text/plain，避免 CORS 預檢
+    .then(r=>r.json())
+    .then(r=>{ if(!r.ok) throw new Error(r.error||'伺服器錯誤'); return r; });
+}
+function demoApi(b){
+  const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+  const pw=ls('hub_pw')||'1234', data=()=>{const s=ls('hub_data');return s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT_DATA))};
+  return new Promise((res,rej)=>setTimeout(()=>{
+    if(b.action==='get') return res({ok:true,data:data()});
+    if(b.action==='login') return b.password===pw?res({ok:true,token:'demo',data:data()}):rej(new Error('密碼錯誤'));
+    if(b.action==='save'){ ls('hub_data',JSON.stringify(b.data)); return res({ok:true}); }
+    if(b.action==='setPassword'){ if(b.oldPassword!==pw) return rej(new Error('目前密碼不正確')); ls('hub_pw',b.newPassword); return res({ok:true}); }
+    res({ok:true});
+  },150));
+}
+const ss=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):(v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v))}catch(e){}};
+
+/* ================= 狀態 ================= */
+let D = null;
+const S = {cat:'all', tag:'all', q:'', edit:false, token:ss('hub_token')};
+const $ = s=>document.querySelector(s);
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mix(hex,amt){ // 與白色混合
+  const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  r=Math.round(r+(255-r)*amt); g=Math.round(g+(255-g)*amt); b=Math.round(b+(255-b)*amt);
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function hue(id){ let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
+const cardColor = c => c.color && c.color!=='auto' ? c.color : hue(c.id);
+const catById = id => D.categories.find(c=>c.id===id);
+
+/* 最近使用（每位訪客各自記錄） */
+function getRecent(){ try{return JSON.parse(localStorage.getItem('hub_recent')||'[]')}catch(e){return []} }
+function pushRecent(id){ try{ const r=getRecent().filter(x=>x!==id); r.unshift(id); localStorage.setItem('hub_recent',JSON.stringify(r.slice(0,12))) }catch(e){} }
+
+/* ================= 渲染 ================= */
+function render(){ renderBrand(); renderSide(); renderMain(); }
+
+function renderBrand(){
+  const st=D.settings;
+  $('#siteTitle').textContent=st.title; $('#siteSub').textContent=st.subtitle; $('#logo').textContent=st.logo||'∑';
+  $('#meName').textContent=st.name; $('#avatar').textContent=(st.name||'?').trim()[0]||'?';
+  $('#role').textContent=st.role; $('#role').style.display=st.role?'':'none';
+  $('#annText').textContent=st.announcement; $('#ann').style.display=st.announcement?'':'none';
+  document.title=st.title; greet();
+}
+
+function renderSide(){
+  const groups=[]; const map={};
+  D.categories.forEach(c=>{ const g=c.group||''; if(!map[g]){map[g]=[];groups.push(g)} map[g].push(c) });
+  let h=`<button class="nav ${S.cat==='all'?'on':''}" data-view="all" style="--cc:#818cf8"><span class="bd">✦</span><span class="nm">全部連結</span><span class="ct">${D.cards.length}</span></button>`;
+  groups.forEach(g=>{
+    if(g) h+=`<div class="grp">${esc(g)}</div>`;
+    map[g].forEach(c=>{
+      const n=D.cards.filter(k=>k.cats.includes(c.id)).length;
+      h+=`<button class="nav ${S.cat===c.id?'on':''}" data-cat="${c.id}" draggable="${S.edit}" style="--cc:${c.color}">
+        <span class="bd">${esc(c.short||c.name.slice(0,2))}</span><span class="nm">${esc(c.name)}</span>
+        <span class="ct">${n}</span><span class="ed" data-edit-cat="${c.id}">✎</span></button>`;
+    });
+  });
+  h+=`<button class="add-cat" onclick="openCat()">＋ 新增分類</button><div class="sep"></div>`;
+  h+=`<button class="nav ${S.cat==='recent'?'on':''}" data-view="recent" style="--cc:#2dd4bf"><span class="bd">↺</span><span class="nm">最近使用</span><span class="ct">${getRecent().filter(id=>D.cards.some(c=>c.id===id)).length}</span></button>`;
+  $('#sideNav').innerHTML=h;
+  if(S.edit) bindDrag('#sideNav .nav[data-cat]','cat',D.categories);
+}
+
+function viewCards(){
+  let list;
+  if(S.q){ const q=S.q.toLowerCase();
+    list=D.cards.filter(c=>[c.title,c.desc,c.url,...(c.tags||[]),...c.cats.map(id=>catById(id)?.name||'')].join(' ').toLowerCase().includes(q)); }
+  else if(S.cat==='all') list=D.cards.slice();
+  else if(S.cat==='recent') list=getRecent().map(id=>D.cards.find(c=>c.id===id)).filter(Boolean);
+  else list=D.cards.filter(c=>c.cats.includes(S.cat));
+  return S.edit?list:list.filter(c=>!c.hidden);
+}
+
+function renderMain(){
+  const base=viewCards();
+  const tagCount={}; base.forEach(c=>(c.tags||[]).forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
+  if(S.tag!=='all' && !tagCount[S.tag]) S.tag='all';
+  const list = S.tag==='all'?base:base.filter(c=>(c.tags||[]).includes(S.tag));
+
+  let title,color='#5b5ef4';
+  if(S.q) title=`搜尋「${esc(S.q)}」`;
+  else if(S.cat==='all') title='全部連結';
+  else if(S.cat==='recent'){title='最近使用';color='#14b8a6'}
+  else { const c=catById(S.cat); title=esc(c?.name||''); color=c?.color||color; }
+
+  let h=`<h2 style="--cc:${color}"><i></i>${title}</h2>`;
+  if(Object.keys(tagCount).length){
+    h+=`<button class="chip ${S.tag==='all'?'on':''}" data-tag="all">全部<small>${base.length}</small></button>`;
+    Object.keys(tagCount).forEach(t=>h+=`<button class="chip ${S.tag===t?'on':''}" data-tag="${esc(t)}">${esc(t)}<small>${tagCount[t]}</small></button>`);
+  }
+  $('#headrow').innerHTML=h;
+
+  let g=list.map(cardHTML).join('');
+  if(!list.length && !S.edit) g=`<div class="empty"><b>${S.cat==='recent'?'🕘':'🗂'}</b>${S.cat==='recent'?'你還未開啟過任何連結':'這裡暫時沒有連結'}</div>`;
+  g+=`<button class="addcard" onclick="openCard()">＋ 新增連結</button>`;
+  $('#grid').innerHTML=g;
+  if(S.edit) bindDrag('#grid .card','card',D.cards);
+}
+
+function cardHTML(c,i){
+  const col=cardColor(c), isNew=c.created && (Date.now()-c.created)<(D.settings.newDays||14)*864e5;
+  const ext=!/script\.google/.test(c.url||'');
+  const cats=c.cats.map(catById).filter(Boolean).map(k=>`<span style="--cc:${k.color}">${esc(k.name)}</span>`).join('');
+  return `<div class="card ${c.hidden?'is-hidden':''}" data-id="${c.id}" draggable="${S.edit}" style="--c:${col};--c2:${mix(col,.45)};animation:pop .35s ${Math.min(i||0,12)*.03}s both">
+    <div class="ctop"><div class="ico">${esc(c.icon||'🔗')}</div>
+      <div class="acts">${isNew?'<span class="new">NEW</span>':''}<span class="go">${ext?'↗':'▶'}</span></div></div>
+    <span class="edhint">${c.hidden?'🙈 隱藏中 · ':''}✎ 編輯</span>
+    ${(c.tags||[]).length?`<div class="ctag">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'<div style="margin-top:16px"></div>'}
+    <div class="ctitle">${esc(c.title)}</div>
+    ${c.desc?`<div class="cdesc">${esc(c.desc)}</div>`:''}
+    <div class="cats">${cats||'<span style="--cc:#999">未分類</span>'}</div>
+  </div>`;
+}
+
+/* ================= 拖曳排序 ================= */
+function bindDrag(sel,kind,arr){
+  let dragId=null;
+  document.querySelectorAll(sel).forEach(el=>{
+    const id=el.dataset.id||el.dataset.cat;
+    el.addEventListener('dragstart',e=>{dragId=id;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id)});
+    el.addEventListener('dragend',()=>{el.classList.remove('dragging');document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'))});
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over')});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+    el.addEventListener('drop',e=>{
+      e.preventDefault(); const from=e.dataTransfer.getData('text/plain')||dragId; if(!from||from===id) return;
+      const a=arr.findIndex(x=>x.id===from); const item=arr.splice(a,1)[0];
+      const b=arr.findIndex(x=>x.id===id); arr.splice(b,0,item);
+      save(); render();
+    });
+  });
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('click',e=>{
+  const ec=e.target.closest('[data-edit-cat]'); if(ec){e.stopPropagation();openCat(ec.dataset.editCat);return}
+  const nav=e.target.closest('.nav');
+  if(nav){ S.cat=nav.dataset.cat||nav.dataset.view; S.tag='all'; S.q=''; $('#q').value=''; document.body.classList.remove('menu'); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const chip=e.target.closest('.chip'); if(chip){S.tag=chip.dataset.tag;renderMain();return}
+  const card=e.target.closest('.card[data-id]');
+  if(card){ const c=D.cards.find(x=>x.id===card.dataset.id);
+    if(S.edit){openCard(c.id);return}
+    pushRecent(c.id); window.open(c.url,'_blank','noopener'); renderSide(); return; }
+  if(e.target===$('#mask')) closeModal();
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();S.tag='all';renderMain()});
+$('#menuBtn').onclick=()=>document.body.classList.toggle('menu');
+$('#gearBtn').onclick=()=>S.edit?setEdit(false):(S.token?setEdit(true):openLogin());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+function setEdit(on){
+  S.edit=on; document.body.classList.toggle('editing',on);
+  $('#meMode').textContent=on?'編輯模式':'瀏覽模式'; render();
+}
+
+/* ================= 儲存 ================= */
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    toast('儲存中…');
+    api({action:'save',token:S.token,data:D}).then(()=>{toast('✓ 已儲存到 Google Sheet');cacheLocal()})
+      .catch(e=>{ toast('儲存失敗：'+e.message,true);
+        if(/逾時|登入/.test(e.message)){ S.token=null; ss('hub_token',null); setTimeout(openLogin,600); } });
+  },500);
+}
+function cacheLocal(){ try{localStorage.setItem('hub_cache',JSON.stringify(D))}catch(e){} }
+
+/* ================= Modal ================= */
+function showModal(html){ $('#modal').innerHTML=html; $('#mask').classList.add('show'); const f=$('#modal input'); f&&setTimeout(()=>f.focus(),50) }
+function closeModal(){ $('#mask').classList.remove('show') }
+
+function openLogin(){
+  showModal(`<h3>🔐 老師登入</h3>
+    <div class="f"><label>管理密碼</label><input type="password" id="pw" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="f hint">${DEMO?'示範模式（未連接 Google Sheet），預設密碼 1234。':'密碼儲存在 Google Sheet「系統設定」工作表的「管理密碼」，由伺服器比對，不會出現在網頁原始碼。'}</div>
+    <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">取消</button><button class="btn pri" id="loginBtn" onclick="doLogin()">登入</button></div>`);
+}
+function doLogin(){
+  const btn=$('#loginBtn'); btn.disabled=true; btn.textContent='驗證中…';
+  api({action:'login',password:$('#pw').value}).then(r=>{
+    S.token=r.token; ss('hub_token',r.token); D=normalize(r.data); closeModal(); setEdit(true); toast('已進入老師界面');
+  }).catch(e=>{ toast(e.message,true); btn.disabled=false; btn.textContent='登入'; });
+}
+function logout(){ api({action:'logout',token:S.token}).catch(()=>{}); S.token=null; ss('hub_token',null); setEdit(false); closeModal(); toast('已登出'); load(); }
+
+/* ---- 連結卡片 ---- */
+function openCard(id){
+  const isNew=!id;
+  const c = id ? JSON.parse(JSON.stringify(D.cards.find(x=>x.id===id)))
+    : {id:uid(),title:'',url:'',icon:'∑',desc:'',tags:S.tag!=='all'?[S.tag]:[],cats:catById(S.cat)?[S.cat]:[],color:'auto',created:Date.now()};
+  window._edit=c;
+  const tags=[...new Set(D.cards.flatMap(k=>k.tags||[]))];
+  showModal(`<h3>${isNew?'＋ 新增連結':'✎ 編輯連結'}</h3>
+    <div class="preview" id="pv"></div>
+    <div class="f"><label>名稱 *</label><input type="text" id="fTitle" value="${esc(c.title)}" oninput="_edit.title=this.value;pv()"></div>
+    <div class="f"><label>連結網址 *</label><input type="url" id="fUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" oninput="_edit.url=this.value.trim();pv()"></div>
+    <div class="f"><label>簡介（可留空）</label><input type="text" value="${esc(c.desc)}" oninput="_edit.desc=this.value;pv()"></div>
+    <div class="f"><label>圖示（輸入 1–2 個字或 emoji）</label><input type="text" id="fIcon" maxlength="4" value="${esc(c.icon)}" oninput="_edit.icon=this.value;pv()">
+      <div class="picks">${ICONS.map(i=>`<button type="button" onclick="_edit.icon='${i}';$('#fIcon').value='${i}';pv()">${i}</button>`).join('')}</div></div>
+    <div class="f"><label>顏色</label><div class="sw" id="sw"></div></div>
+    <div class="f"><label>放在哪些分類（可多選，同一張卡可出現在多個分類）</label>
+      <div class="checks">${D.categories.map(k=>`<label style="--cc:${k.color}"><input type="checkbox" value="${k.id}" ${c.cats.includes(k.id)?'checked':''} onchange="toggleCat(this)">${esc(k.name)}</label>`).join('')||'<span class="hint">尚未有分類</span>'}</div></div>
+    <div class="f"><label>主題標籤（以逗號分隔，用作頁面頂部的篩選按鈕）</label>
+      <input type="text" id="fTags" value="${esc((c.tags||[]).join(', '))}" list="tagList" oninput="_edit.tags=this.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);pv()">
+      <datalist id="tagList">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+      ${tags.length?`<div class="hint">現有標籤：${tags.map(esc).join('、')}</div>`:''}</div>
+    <div class="f" style="display:flex;gap:18px;flex-wrap:wrap">
+      <label><input type="checkbox" ${isNew?'checked disabled':''} id="fNew"> 標示為 NEW（${D.settings.newDays||14} 天內顯示）</label>
+      <label><input type="checkbox" ${c.hidden?'checked':''} onchange="_edit.hidden=this.checked;pv()"> 🙈 暫時隱藏（學生看不到）</label></div>
+    <div class="mfoot">${isNew?'':'<button class="btn red" onclick="delCard()">刪除</button><button class="btn" onclick="dupCard()">複製</button>'}
+      <span class="sp"></span><button class="btn" onclick="closeModal()">取消</button><button class="btn pri" onclick="saveCard(${isNew})">儲存</button></div>`);
+  drawSw(); pv();
+}
+function toggleCat(el){ const a=_edit.cats; el.checked?a.push(el.value):a.splice(a.indexOf(el.value),1); pv() }
+function drawSw(){
+  $('#sw').innerHTML=`<button type="button" class="auto ${_edit.color==='auto'?'on':''}" title="自動" style="--c:#999" onclick="_edit.color='auto';drawSw();pv()"></button>`+
+    PALETTE.map(p=>`<button type="button" class="${_edit.color===p?'on':''}" style="--c:${p}" onclick="_edit.color='${p}';drawSw();pv()"></button>`).join('')+
+    `<input type="color" value="${_edit.color==='auto'?'#6366f1':_edit.color}" onchange="_edit.color=this.value;drawSw();pv()" style="width:34px;height:34px;border:none;background:none" title="自訂顏色">`;
+}
+function pv(){ $('#pv').innerHTML=cardHTML(Object.assign({},_edit,{title:_edit.title||'（名稱）'}),0) }
+function saveCard(isNew){
+  const c=_edit;
+  if(!c.title.trim()) return toast('請輸入名稱',true);
+  if(!/^https?:\/\//i.test(c.url)) return toast('網址需以 http:// 或 https:// 開頭',true);
+  if(!isNew && $('#fNew').checked) c.created=Date.now();
+  if(isNew) D.cards.unshift(c); else D.cards[D.cards.findIndex(x=>x.id===c.id)]=c;
+  closeModal(); save(); render();
+}
+function delCard(){ if(!confirm('確定刪除「'+_edit.title+'」？'))return; D.cards=D.cards.filter(x=>x.id!==_edit.id); closeModal(); save(); render() }
+function dupCard(){ const c=JSON.parse(JSON.stringify(_edit)); c.id=uid(); c.title+='（副本）'; c.created=Date.now(); D.cards.splice(D.cards.findIndex(x=>x.id===_edit.id)+1,0,c); closeModal(); save(); render(); openCard(c.id) }
+
+/* ---- 分類 ---- */
+function openCat(id){
+  const isNew=!id;
+  const groups=[...new Set(D.categories.map(c=>c.group).filter(Boolean))];
+  const c = id ? Object.assign({},catById(id)) : {id:uid(),name:'',short:'',group:groups[0]||'',color:PALETTE[D.categories.length%PALETTE.length]};
+  window._cat=c;
+  showModal(`<h3>${isNew?'＋ 新增分類':'✎ 編輯分類'}</h3>
+    <div class="row2">
+      <div class="f"><label>分類名稱 *</label><input type="text" id="cName" value="${esc(c.name)}" placeholder="例：中三級"></div>
+      <div class="f"><label>徽章簡稱（1–3 字）</label><input type="text" id="cShort" maxlength="3" value="${esc(c.short)}" placeholder="S3"></div>
+    </div>
+    <div class="f"><label>分組標題（側欄上的小標題，可留空）</label><input type="text" id="cGroup" value="${esc(c.group)}" list="grpList" placeholder="例：年級 / 課題 / 工具">
+      <datalist id="grpList">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
+    <div class="f"><label>顏色</label><div class="sw">${PALETTE.map(p=>`<button type="button" class="${c.color===p?'on':''}" style="--c:${p}" onclick="_cat.color='${p}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}</div></div>
+    ${isNew?'':`<div class="f hint">此分類目前有 ${D.cards.filter(k=>k.cats.includes(id)).length} 個連結。刪除分類不會刪除連結本身。</div>`}
+    <div class="mfoot">${isNew?'':'<button class="btn red" onclick="delCat()">刪除分類</button>'}
+      <span class="sp"></span><button class="btn" onclick="closeModal()">取消</button><button class="btn pri" onclick="saveCat(${isNew})">儲存</button></div>`);
+}
+function saveCat(isNew){
+  const c=_cat; c.name=$('#cName').value.trim(); c.short=$('#cShort').value.trim(); c.group=$('#cGroup').value.trim();
+  if(!c.name) return toast('請輸入分類名稱',true);
+  if(isNew) D.categories.push(c); else D.categories[D.categories.findIndex(x=>x.id===c.id)]=c;
+  closeModal(); if(isNew) S.cat=c.id; save(); render();
+}
+function delCat(){
+  if(!confirm('確定刪除分類「'+_cat.name+'」？（連結不會被刪除）'))return;
+  D.categories=D.categories.filter(x=>x.id!==_cat.id); D.cards.forEach(k=>k.cats=k.cats.filter(x=>x!==_cat.id));
+  if(S.cat===_cat.id) S.cat='all'; closeModal(); save(); render();
+}
+
+/* ---- 網站設定 ---- */
+function openSettings(){
+  const s=D.settings;
+  showModal(`<h3>⚙ 網站設定</h3>
+    <div class="row2">
+      <div class="f"><label>網站名稱</label><input type="text" id="sTitle" value="${esc(s.title)}"></div>
+      <div class="f"><label>副標題</label><input type="text" id="sSub" value="${esc(s.subtitle)}"></div>
+      <div class="f"><label>Logo 符號</label><input type="text" id="sLogo" maxlength="3" value="${esc(s.logo)}"></div>
+      <div class="f"><label>NEW 標籤顯示天數</label><input type="number" id="sNew" min="0" value="${s.newDays||14}"></div>
+      <div class="f"><label>問候稱呼</label><input type="text" id="sName" value="${esc(s.name)}"></div>
+      <div class="f"><label>身份標籤（留空隱藏）</label><input type="text" id="sRole" value="${esc(s.role)}"></div>
+    </div>
+    <div class="f"><label>公告（留空隱藏）</label><textarea id="sAnn" rows="2">${esc(s.announcement)}</textarea></div>
+    <div class="sub">🔑 修改管理密碼</div>
+    <div class="f"><input type="password" id="np0" placeholder="目前密碼"></div>
+    <div class="row2"><div class="f"><input type="password" id="np1" placeholder="新密碼"></div><div class="f"><input type="password" id="np2" placeholder="再輸入一次"></div></div>
+    <div class="hint" style="margin-top:-6px">也可以直接在 Google Sheet「系統設定」修改「管理密碼」一行。</div>
+    <div class="sub">💾 備份</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" onclick="exportJSON()">⬇ 匯出備份 (JSON)</button>
+      <label class="btn">⬆ 匯入備份<input type="file" accept=".json" hidden onchange="importJSON(this)"></label>
+    </div>
+    <div class="mfoot"><button class="btn" onclick="logout()">登出</button><span class="sp"></span>
+      <button class="btn" onclick="closeModal()">取消</button><button class="btn pri" onclick="saveSettings()">儲存</button></div>`);
+}
+async function saveSettings(){
+  const s=D.settings;
+  s.title=$('#sTitle').value.trim()||'MATH HUB'; s.subtitle=$('#sSub').value.trim(); s.logo=$('#sLogo').value.trim()||'∑';
+  s.newDays=Number($('#sNew').value)||0; s.name=$('#sName').value.trim(); s.role=$('#sRole').value.trim(); s.announcement=$('#sAnn').value.trim();
+  const a=$('#np1').value,b=$('#np2').value;
+  if(a||b){
+    if(a!==b) return toast('兩次輸入的新密碼不一致',true);
+    try{ await api({action:'setPassword',token:S.token,oldPassword:$('#np0').value,newPassword:a}); toast('密碼已更新'); }catch(e){ return toast(e.message,true) }
+  }
+  closeModal(); save(); render();
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hub-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return;
+  f.text().then(t=>{ const d=JSON.parse(t); if(!d.cards||!d.categories) throw new Error('格式不正確');
+    if(!confirm('匯入會覆蓋目前所有內容，確定？'))return; D=normalize(d); closeModal(); save(); render(); })
+   .catch(e=>toast('匯入失敗：'+e.message,true));
+}
+
+/* ================= 其他 ================= */
+function toast(m,err){ const t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2200) }
+function greet(){ const h=new Date().getHours(); $('#greet').textContent=(h<5?'夜深了':h<12?'早晨':h<18?'午安':'晚上好')+(D?.settings.name?'，'+D.settings.name:'') }
+function tick(){ const d=new Date(), p=n=>String(n).padStart(2,'0');
+  $('#clk').textContent=p(d.getHours())+':'+p(d.getMinutes());
+  $('#clkd').textContent=`${d.getDate()}/${d.getMonth()+1} (週${'日一二三四五六'[d.getDay()]})`; }
+function normalize(d){
+  d.settings=Object.assign({},DEFAULT_DATA.settings,d.settings||{});
+  d.categories=(d.categories||[]).map((c,i)=>Object.assign(c,{color:c.color||PALETTE[i%PALETTE.length]})); d.cards=(d.cards||[]).map(c=>Object.assign({tags:[],cats:[],color:'auto',desc:'',icon:'🔗'},c));
+  return d;
+}
+
+tick(); setInterval(()=>{tick();greet()},10000);
+function load(){
+  return api({action:'get',token:S.token}).then(r=>{
+    D=normalize(r.data); if(S.token && !r.admin && !DEMO){ S.token=null; ss('hub_token',null); }
+    if(!S.edit) cacheLocal(); render(); $('#loading').classList.add('hide');
+    if(!D.cards.length && !D.categories.length) setTimeout(()=>toast('尚未有內容，按左下角 ⚙ 登入老師界面開始加入連結'),600);
+  });
+}
+// 先用上次的快取即時顯示，再從 Google Sheet 取得最新資料
+try{ const c=localStorage.getItem('hub_cache'); if(c && !DEMO){ D=normalize(JSON.parse(c)); render(); $('#loading').classList.add('hide'); } }catch(e){}
+load().then(()=>{ if(S.token) setEdit(true); })
+  .catch(e=>{ if(D) toast('無法連接 Google Sheet，顯示的是上次的內容',true); else $('#loading').innerHTML='<div style="text-align:center">⚠️ 無法載入資料<br><small>'+esc(e.message)+'</small></div>'; });
+</script>
 </body>
 </html>
